@@ -1,6 +1,6 @@
 # Adapting Monocular Depth Priors for Frozen RGB-D Object Pose Estimators
 
-This repository contains the depth adapter used in the study by Pihong Hou, Yongfang Zhang, Boxuan Ye, and Jiadong Tan. It fits a monocular depth prior to sparse metric measurements and propagates the remaining depth residuals over the target mask. The adapter preserves measured depths and returns a dense camera-axis depth map for a frozen RGB-D pose estimator.
+This repository contains the training-free depth adapter used in the study by Pihong Hou, Yongfang Zhang, Boxuan Ye, and Jiadong Tan. It aligns a monocular depth prior to sparse metric measurements and propagates the remaining depth residuals over the target mask using geometry-adjusted anchor weights. The adapter preserves measured depths and returns a camera-axis depth map for a frozen RGB-D pose estimator.
 
 ## Install
 
@@ -25,9 +25,9 @@ python tools/adapt_depth.py input.npz output.npz --support target
 
 The output contains `completed` and `aligned_prior` arrays in meters. The default target fit uses robust affine calibration and the scale-only fallback for degenerate fits. With fewer than eight valid anchors, the completion keeps the available measurements. The target protocol sets depth outside the target mask to zero.
 
-Use `--support scene` to fit on all available scene measurements. This protocol requires at least 32 valid anchors for calibration and retains sensor depth outside the target. For a relative inverse-depth prior, use `--support scene --representation relative_inverse_depth`. In both protocols, local residual completion fills the target using eight nearest valid target anchors with inverse-distance weights.
+Use `--support scene` to fit on all available scene measurements. This protocol requires at least 32 valid anchors for calibration and retains sensor depth outside the target. For a relative inverse-depth prior, use `--support scene --representation relative_inverse_depth`. In both protocols, local residual completion uses the eight nearest valid target anchors. Geometry-adjusted weights are used by default. Add `--weights fixed` to reproduce the fixed inverse-distance weighting ablation.
 
-The fitting implementations are in `src/depth_alignment.py` and `src/diagnostic_depth.py`. The `complete_target` function in `src/local_residual.py` also provides the spatial-interpolation baseline when called without a prior.
+The fitting implementations are in `src/depth_alignment.py` and `src/diagnostic_depth.py`. The `complete_target` function in `src/local_residual.py` supports geometry-adjusted weights through `balance_geometry=True` and provides the spatial-interpolation baseline when called without a prior.
 
 ## Run the synthetic checks
 
