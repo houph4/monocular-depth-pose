@@ -19,6 +19,8 @@ def main():
     parser.add_argument('--representation', choices=('metric_z_meters', 'relative_inverse_depth'),
                         default='metric_z_meters')
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--weights', choices=('geometry', 'fixed'), default='geometry',
+                        help='Geometry-adjusted weights or the fixed inverse-distance ablation')
     args = parser.parse_args()
     if args.support == 'target' and args.representation != 'metric_z_meters':
         parser.error('The fixed-budget target fit uses metric priors. Use --support scene for a relative prior.')
@@ -45,7 +47,8 @@ def main():
     else:
         aligned, fit = align_prediction(prior, valid, sensor, observed,
                                         representation=args.representation, seed=args.seed)
-    completed, completion = complete_target(sensor, mask, aligned)
+    completed, completion = complete_target(sensor, mask, aligned,
+                                            balance_geometry=args.weights == 'geometry')
     np.savez_compressed(args.output, completed=completed, aligned_prior=aligned)
     print(f"Calibration {fit['status']}. Filled {completion['filled']} target pixels.")
 
