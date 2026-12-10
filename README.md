@@ -1,4 +1,4 @@
-# Adapting Monocular Depth Priors for Frozen RGB-D Object Pose Estimators
+# Transferring Monocular Surface Shape for 6D Object Pose Under Partial Depth
 
 This repository contains the training-free depth adapter used in the study by Pihong Hou, Yongfang Zhang, Boxuan Ye, and Jiadong Tan. It aligns a monocular depth prior to sparse metric measurements and propagates the remaining depth residuals over the target mask using geometry-adjusted anchor weights. The adapter preserves measured depths and returns a camera-axis depth map for a frozen RGB-D pose estimator.
 
