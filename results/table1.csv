@@ -1,0 +1,49 @@
+method,prior,dataset,condition,ar_percent,mae_mm,rmse_mm
+Measured only,,lmo,target16,42.62,,
+Measured only,,tudl,target16,29.87,,
+Measured only,,ycbv,target16,26.10,,
+Measured only,,lmo,matched25,65.36,,
+Measured only,,tudl,matched25,88.10,,
+Measured only,,ycbv,matched25,86.41,,
+PriorDA,DA2-L,lmo,target16,48.03,18.72,35.06
+PriorDA,DA2-L,tudl,target16,55.46,59.91,212.31
+PriorDA,DA2-L,ycbv,target16,73.53,10.40,34.29
+PriorDA,DA2-L,lmo,matched25,52.60,25.38,36.96
+PriorDA,DA2-L,tudl,matched25,62.76,106.30,207.01
+PriorDA,DA2-L,ycbv,matched25,78.45,15.64,34.20
+PriorDA,MoGe-3-L,lmo,target16,49.04,18.14,34.54
+PriorDA,MoGe-3-L,tudl,target16,57.92,57.30,209.33
+PriorDA,MoGe-3-L,ycbv,target16,73.36,10.32,34.43
+PriorDA,MoGe-3-L,lmo,matched25,52.56,25.16,36.66
+PriorDA,MoGe-3-L,tudl,matched25,60.69,110.72,212.58
+PriorDA,MoGe-3-L,ycbv,matched25,78.14,15.32,33.93
+PromptDA+NN,DA2-L,lmo,target16,35.83,28.59,47.83
+PromptDA+NN,DA2-L,tudl,target16,33.44,79.74,230.32
+PromptDA+NN,DA2-L,ycbv,target16,46.65,22.41,47.56
+PromptDA+NN,DA2-L,lmo,matched25,62.99,14.62,31.48
+PromptDA+NN,DA2-L,tudl,matched25,84.86,49.61,199.44
+PromptDA+NN,DA2-L,ycbv,matched25,85.13,8.71,31.30
+Any2Full-L,DA2-L,lmo,target16,53.16,32.45,135.53
+Any2Full-L,DA2-L,tudl,target16,65.38,151.32,854.89
+Any2Full-L,DA2-L,ycbv,target16,66.01,30.37,229.03
+Any2Full-L,DA2-L,lmo,matched25,65.06,9.68,25.10
+Any2Full-L,DA2-L,tudl,matched25,88.55,43.59,197.61
+Any2Full-L,DA2-L,ycbv,matched25,87.14,6.91,32.05
+LDCM,MoGe-2-S,lmo,target16,36.01,277.10,290.04
+LDCM,MoGe-2-S,tudl,target16,59.81,231.09,365.21
+LDCM,MoGe-2-S,ycbv,target16,65.08,122.82,144.63
+LDCM,MoGe-2-S,lmo,matched25,65.99,6.16,18.13
+LDCM,MoGe-2-S,tudl,matched25,88.53,21.57,114.75
+LDCM,MoGe-2-S,ycbv,matched25,87.34,2.98,10.71
+Ours,MoGe-3-L,lmo,target16,60.29,15.69,33.56
+Ours,MoGe-3-L,tudl,target16,79.42,65.44,240.49
+Ours,MoGe-3-L,ycbv,target16,79.58,8.24,35.41
+Ours,MoGe-3-L,lmo,matched25,66.06,6.81,19.20
+Ours,MoGe-3-L,tudl,matched25,88.30,40.28,164.93
+Ours,MoGe-3-L,ycbv,matched25,87.12,2.57,16.19
+Ours,Depth Pro 2-L,lmo,target16,57.83,17.39,37.37
+Ours,Depth Pro 2-L,tudl,target16,77.29,82.98,279.41
+Ours,Depth Pro 2-L,ycbv,target16,79.14,9.11,39.72
+Ours,Depth Pro 2-L,lmo,matched25,65.98,7.82,21.86
+Ours,Depth Pro 2-L,tudl,matched25,88.44,56.00,194.77
+Ours,Depth Pro 2-L,ycbv,matched25,87.11,3.19,20.41

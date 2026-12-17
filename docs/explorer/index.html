@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial Sampling and Surface Geometry in Depth Completion for 6D Object Pose Estimation</title>
+<meta name="description" content="Explore local shape transfer, compare RGB-D pose estimates, and inspect measurements on three BOP benchmarks.">
+<link rel="stylesheet" href="style.css">
+<script defer src="dragon.js"></script>
+<script defer src="palettes.js"></script>
+<script defer src="summary.js"></script>
+<script defer src="cases.js"></script>
+<script defer src="canvas.js"></script>
+<script defer src="pairs.js"></script>
+<script defer src="paired.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body id="top">
+<header class="wrap">
+  <h1>Spatial Sampling and Surface Geometry in Depth Completion for 6D Object Pose Estimation</h1>
+  <p class="authors"><span>Pihong Hou</span><span>Yongfang Zhang</span><span>Boxuan Ye</span><span>Jiadong Tan</span></p>
+  <p class="institutes"><span>Xi’an University of Technology</span><span>Imperial College London</span></p>
+  <nav aria-label="Project links">
+    <a href="https://github.com/houph4/monocular-depth-pose">GitHub</a>
+    <a href="#surface">Method</a>
+    <a href="#examples">Examples</a>
+    <a href="#benchmarks">Results</a>
+    <a href="#code">Quick start</a>
+  </nav>
+</header>
+<main>
+  <figure class="wrap overview">
+    <div class="strip">
+      <figure><canvas id="anchors" width="900" height="513" aria-label="RGB image of the TUD-L dragon with 16 measurements"></canvas><figcaption>RGB + 16 measurements</figcaption></figure>
+      <figure><canvas id="completed" width="900" height="513" aria-label="Completed target depth"></canvas><figcaption>Completed depth</figcaption></figure>
+      <figure><canvas id="estimate" width="900" height="513" aria-label="Estimated WAPR pose on RGB"></canvas><figcaption>Estimated 6D pose</figcaption></figure>
+    </div>
+    <figcaption class="abstract">We study how the spatial distribution of depth measurements affects 6D object pose estimation. Our training-free method uses a monocular depth map to recover surface shape between measured points while preserving the original sensor values.</figcaption>
+  </figure>
+  <section id="surface" class="wrap">
+    <div class="titleline"><h2>Depth completion</h2>
+      <label class="choice">Depth colors <select id="colormap"><option value="viridis">Viridis</option><option value="turbo_r">Turbo</option><option value="gray_r">Grayscale</option></select></label>
+    </div>
+    <p class="lead">Select a pixel to compare the interpolated sensor depth with the depth after adding local shape from the monocular prior.</p>
+    <div class="modes" id="fields" role="group" aria-label="Depth layer"></div>
+    <div class="surface">
+      <div class="plot">
+        <canvas tabindex="0" id="probe" width="900" height="513" aria-label="Click the dragon to choose a pixel or move with arrow keys"></canvas>
+        <div class="readout" id="sample"></div><div class="scale"><span id="low"></span><div id="ramp"></div><span id="high"></span><span class="coord" id="xy"></span></div>
+      </div>
+      <div class="profile">
+        <div class="profilehead"><b>Depth along the selected row</b><button id="reset">Reset pixel</button></div>
+        <canvas id="profile" width="940" height="460" aria-label="Depth profile at the selected row"></canvas>
+        <div class="legend"><span><i class="solid ochre"></i>Interpolation</span><span><i class="solid"></i>Completed</span></div>
+      </div>
+    </div>
+    <div class="equation" aria-live="polite">
+      <div>Measured interpolation<strong id="base"></strong></div><span id="sign"></span>
+      <div>Shape increment<strong id="delta"></strong></div><span>=</span>
+      <div>Completed depth<strong id="value"></strong></div>
+    </div>
+    <p class="note" id="why"></p>
+    <details><summary>How the adapter computes these depths</summary>
+      <p>We fit one slope and one offset to the monocular depth with Huber regression. At a missing pixel we interpolate eight nearby sensor depths. To recover local shape, we subtract the weighted average of the eight aligned prior values from the aligned prior at the query. The same weights enter both terms, so the fitted offset cancels. Each measured pixel keeps its original depth.</p>
+      <p>This TUD-L frame uses the diagnostic MoGe-3-L setting. Gold points mark the 16 inputs. Both curves use the geometry-adjusted weights. The profile clips the vertical display to 0.775–1.20 m to show the surface near the object. The RGB mask extends beyond the object at the lower left. The readout uses the full range at 0.1 mm resolution. The teal contour in the top row shows the CAD model projected at the WAPR pose.</p>
+    </details>
+  </section>
+  <section id="examples" class="wrap">
+    <h2>Pose comparisons</h2>
+    <p class="lead">Select two depth inputs and drag the divider to compare poses. The white dashed outline shows the ground truth.</p>
+    <div class="filters">
+      <div class="modes" id="datasets" role="group" aria-label="Example dataset"></div>
+      <div class="modes" id="layouts" role="group" aria-label="Select example"></div>
+    </div>
+    <div class="examples">
+      <div class="scene" id="scene">
+        <div class="topline"><b>Full frame <small>· Select to enlarge</small></b><span id="frameid"></span></div>
+        <div id="sceneplots"><figure><button data-enlarge="sceneRGB" aria-label="Enlarge RGB"><canvas id="sceneRGB"></canvas></button><figcaption>RGB observation</figcaption></figure>
+        <figure><button data-enlarge="sceneMG" aria-label="Enlarge MoGe-3-L"><canvas id="sceneMG"></canvas></button><figcaption>MoGe-3-L</figcaption></figure>
+        <figure><button data-enlarge="sceneDP" aria-label="Enlarge Depth Pro 2-L"><canvas id="sceneDP"></canvas></button><figcaption>Depth Pro 2-L</figcaption></figure></div>
+        <div class="scale"><span id="near"></span><div></div><span id="far"></span><span class="coord">Shared depth scale</span></div>
+      </div>
+      <div class="topline"><b>Target comparison</b><span id="targetid"></span></div>
+      <div class="compare">
+        <div class="swipe">
+          <div class="topline"><b>WAPR pose</b><button id="swap">Swap sides ⇄</button></div>
+          <div class="frame">
+            <canvas id="wipe" width="810" height="810" aria-label="Drag to compare pose contours"></canvas>
+            <input type="range" min="0" max="100" value="50" aria-label="Pose comparison split" id="split">
+          </div>
+          <div class="legend"><span><i class="solid orange"></i>Left</span><span><i class="solid mint"></i>Right</span><span><i class="dash"></i>Ground truth</span></div>
+        </div>
+        <div class="pair">
+          <div class="column"><label for="first">Left</label><select id="first"></select>
+            <canvas id="depth0" width="450" height="450"></canvas><div class="stats" id="stats0"></div>
+          </div>
+          <div class="column"><label for="second">Right</label><select id="second"></select>
+            <canvas id="depth1" width="450" height="450"></canvas><div class="stats" id="stats1"></div>
+          </div>
+          <div class="pairfoot">
+            <div id="layers" class="modes" role="group" aria-label="Target display"></div>
+            <div class="scale"><span id="scale0"></span><div id="palette"></div><span id="scale1"></span></div>
+            <p id="support"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="caption"></p>
+    <details><summary>What stays fixed across methods?</summary><p>The two sides share the frame, predicted mask, measurements, camera intrinsics and CAD model. The axes show the estimated object frame. AR is the recall of this target, averaged over the BOP pose metrics. Examples across tabs can show different objects. The aggregate results below cover the full lists.</p>
+    <p>The full-frame maps are raw priors. The smaller maps show the chosen method on the target. A missing MAE means the method leaves the held-out region empty. For gaps, masks and pixels come from the common refinement experiment. Colors saturate at 50 mm for error maps. Values use unclipped errors.</p></details>
+  </section>
+  <section id="benchmarks" class="wrap">
+    <h2>Benchmark results</h2>
+    <p class="lead">Select a column heading to rank methods by mean absolute depth error (MAE) or pose average recall (AR).</p>
+    <div class="filters"><div id="benchsets" class="modes" role="group" aria-label="Benchmark"></div><div id="benchlayouts" class="modes" role="group" aria-label="Benchmark inputs"></div></div>
+    <div id="rank"></div>
+    <p class="note" id="comparison"></p>
+    <div class="effect" id="paired">
+      <h3>Per-target comparison with PriorDA</h3>
+      <p>Each dot is one target. The upper right shows cases where our adapter has higher depth error and higher pose recall than PriorDA. Select a dot to inspect both predictions.</p>
+      <div class="filters"><div class="modes" id="subsets" role="group" aria-label="Pixel coverage"></div><span id="pairsCount"></span></div>
+      <div class="scatter">
+        <canvas id="points" width="1260" height="776" tabindex="0" aria-label="Per-target changes in AR versus MAE. Use the arrow keys to select another observation."></canvas>
+        <div id="picked"></div>
+      </div>
+      <p class="note" id="share"></p>
+      <details><summary>Reading the plot</summary><p>Both changes are our adapter minus PriorDA with the same fast MoGe-3-L input. The horizontal scale uses a signed logarithm of one plus absolute MAE change in mm. Ticks show the actual change. The vertical scale is linear. Teal marks targets with higher AR, rust marks lower AR, and gray marks ties.</p>
+      <p>Only targets with valid metrics for both methods appear here. Full coverage requires both methods to predict every held-out reference pixel inside the predicted mask. Ties stay in the denominator. Counts use the archived scores before rounding. The rankings above use the full test lists.</p></details>
+    </div>
+    <div class="effect">
+      <h3>Effect of sampling layout</h3>
+      <p>For each target, we match the number of dispersed measurements to the count left by a 75% gap. The chart gives the change in pose AR after completion, relative to using measured depth alone.</p>
+      <div id="effect"></div>
+      <small>Paired layout experiment · Original MoGe-3-L · Common pose refinement · 95% bootstrap intervals</small>
+    </div>
+  </section>
+  <section class="wrap code" id="code">
+    <div><h2>Quick start</h2>
+    <p>Run the synthetic example and recompute comparisons from stored WAPR scores on CPU. Use the repository root as your working directory.</p>
+    <a href="https://github.com/houph4/monocular-depth-pose">Source code</a></div>
+    <div class="terminal"><button id="copy">Copy</button><pre><code id="commands">python -m pip install -r requirements.txt
+python tools/demo.py
+python tools/report.py</code></pre></div>
+  </section>
+</main>
+<dialog id="lightbox"><div class="topline"><b id="enlarged"></b><button id="close">Close ×</button></div><canvas id="large"></canvas></dialog>
+<footer><div class="wrap">Data from LM-O, TUD-L and YCB-V · <a href="https://bop.felk.cvut.cz/datasets/">BOP datasets</a><a href="#top">Back to top</a></div></footer>
+</body></html>
